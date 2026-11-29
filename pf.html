@@ -1,0 +1,1792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Suvodip Chandra Ankon — macOS Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  :root {
+    --bg-base: #09080c;
+    --crimson-glow: rgba(168, 24, 38, 0.42);
+    --amber-glow: rgba(210, 120, 60, 0.16);
+    --glass-surface: rgba(255, 255, 255, 0.08);
+    --glass-surface-strong: rgba(24, 22, 30, 0.62);
+    --glass-border: rgba(255, 255, 255, 0.22);
+    --glass-border-soft: rgba(255, 255, 255, 0.12);
+    --text-primary: rgba(255, 255, 255, 0.96);
+    --text-secondary: rgba(255, 255, 255, 0.66);
+    --text-muted: rgba(255, 255, 255, 0.44);
+    --spring: cubic-bezier(0.34, 1.48, 0.64, 1);
+    --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+    background: var(--bg-base);
+    color: var(--text-primary);
+    user-select: none;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ===================== WALLPAPER & ATMOSPHERE ===================== */
+  #wallpaper {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background:
+      radial-gradient(ellipse 65% 55% at 50% 42%, var(--crimson-glow) 0%, transparent 65%),
+      radial-gradient(ellipse 50% 45% at 18% 22%, rgba(120, 20, 40, 0.28) 0%, transparent 60%),
+      radial-gradient(ellipse 45% 50% at 82% 75%, var(--amber-glow) 0%, transparent 60%),
+      linear-gradient(160deg, #0b090e 0%, #14080d 48%, #07070a 100%);
+    transition: filter 0.6s ease;
+  }
+
+  /* Subtle film grain */
+  #wallpaper::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0.035;
+    background-image: radial-gradient(#ffffff 0.7px, transparent 0.7px);
+    background-size: 18px 18px;
+    pointer-events: none;
+  }
+
+  .ambient-orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(85px);
+    pointer-events: none;
+    z-index: 0;
+    will-change: transform;
+  }
+  .orb-1 {
+    width: 480px; height: 480px;
+    background: rgba(175, 22, 42, 0.32);
+    top: -120px; left: 10%;
+    animation: orbFloat 18s ease-in-out infinite alternate;
+  }
+  .orb-2 {
+    width: 420px; height: 420px;
+    background: rgba(90, 40, 140, 0.22);
+    bottom: -100px; right: 8%;
+    animation: orbFloat 22s ease-in-out infinite alternate-reverse;
+  }
+  @keyframes orbFloat {
+    0%   { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(35px, -25px) scale(1.08); }
+  }
+
+  /* ===================== LIQUID GLASS UTILITY ===================== */
+  .liquid-glass {
+    position: relative;
+    background: linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.14) 0%,
+      rgba(255, 255, 255, 0.05) 55%,
+      rgba(255, 255, 255, 0.09) 100%
+    );
+    backdrop-filter: blur(32px) saturate(190%);
+    -webkit-backdrop-filter: blur(32px) saturate(190%);
+    border: 1px solid var(--glass-border);
+    box-shadow:
+      0 20px 50px rgba(0, 0, 0, 0.45),
+      inset 0 1px 1px rgba(255, 255, 255, 0.42),
+      inset 0 -1px 1px rgba(255, 255, 255, 0.08);
+  }
+
+  /* ===================== MACOS MENU BAR ===================== */
+  #menubar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 30px;
+    padding: 0 16px;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(12, 10, 16, 0.45);
+    backdrop-filter: blur(26px) saturate(180%);
+    -webkit-backdrop-filter: blur(26px) saturate(180%);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+    font-size: 12.5px;
+  }
+
+  .menu-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .menu-item {
+    color: rgba(255, 255, 255, 0.85);
+    font-weight: 500;
+    cursor: pointer;
+    padding: 2px 7px;
+    border-radius: 5px;
+    transition: background 0.15s, transform 0.12s;
+  }
+  .menu-item:hover { background: rgba(255, 255, 255, 0.12); }
+  .menu-item:active { transform: scale(0.95); }
+  .menu-brand { font-weight: 700; color: #fff; }
+
+  .menu-right {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    color: rgba(255, 255, 255, 0.82);
+    font-size: 12px;
+  }
+
+  .theme-toggle {
+    width: 38px;
+    height: 22px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    cursor: pointer;
+    flex: 0 0 auto;
+    transition: transform 0.15s ease;
+  }
+  .theme-toggle:active { transform: scale(0.96); }
+  .theme-toggle:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+  .theme-toggle-track {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+    padding: 2px;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: inherit;
+    background: rgba(255, 255, 255, 0.16);
+    transition: background 0.2s ease, border-color 0.2s ease;
+  }
+  .theme-toggle:hover .theme-toggle-track { background: rgba(255, 255, 255, 0.25); }
+  .theme-toggle-thumb {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+    transition: transform 0.22s ease;
+  }
+
+  /* ===================== DESKTOP STAGE ===================== */
+  #desktop {
+    position: fixed;
+    inset: 30px 0 96px 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .hero-stage {
+    position: relative;
+    width: min(920px, 94vw);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    animation: stageIn 0.9s var(--ease-out-expo) both;
+  }
+  @keyframes stageIn {
+    from { opacity: 0; transform: translateY(18px) scale(0.98); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  /* Floating Glass Widgets inspired by Mindly + Desktop Portfolio */
+  .float-card {
+    position: absolute;
+    border-radius: 18px;
+    padding: 12px 16px;
+    text-align: left;
+    cursor: pointer;
+    transition: transform 0.35s var(--spring), box-shadow 0.25s ease, border-color 0.25s;
+    z-index: 3;
+    max-width: 220px;
+  }
+  .float-card:hover {
+    transform: translateY(-5px) scale(1.03);
+    border-color: rgba(255, 255, 255, 0.38);
+    box-shadow: 0 24px 55px rgba(0, 0, 0, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.55);
+  }
+  .float-card:active {
+    transform: scale(0.96);
+  }
+
+  .fc-left-top { left: 10px; top: 18px; animation: floatIdleA 7s ease-in-out infinite alternate; }
+  .fc-right-top { right: 10px; top: 28px; animation: floatIdleB 8s ease-in-out infinite alternate; }
+  .fc-left-bot { left: 28px; bottom: 26px; animation: floatIdleB 9s ease-in-out infinite alternate; }
+  .fc-right-bot { right: 24px; bottom: 20px; animation: floatIdleA 7.5s ease-in-out infinite alternate; }
+
+  @keyframes floatIdleA {
+    from { transform: translateY(0px); }
+    to   { transform: translateY(-7px); }
+  }
+  @keyframes floatIdleB {
+    from { transform: translateY(-4px); }
+    to   { transform: translateY(5px); }
+  }
+
+  .fc-kicker {
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+  }
+  .fc-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+    line-height: 1.3;
+  }
+  .fc-sub {
+    font-size: 11px;
+    color: var(--text-secondary);
+    margin-top: 2px;
+  }
+
+  /* Portrait Centerpiece */
+  .portrait-wrap {
+    position: relative;
+    width: 148px;
+    height: 148px;
+    border-radius: 36px;
+    padding: 4px;
+    margin-bottom: 18px;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.48), rgba(180, 30, 50, 0.45), rgba(255, 255, 255, 0.14));
+    box-shadow:
+      0 24px 60px rgba(0, 0, 0, 0.65),
+      0 0 45px rgba(175, 24, 42, 0.35);
+    cursor: pointer;
+    transition: transform 0.35s var(--spring);
+  }
+  .portrait-wrap:hover { transform: scale(1.04) rotate(-1deg); }
+  .portrait-wrap:active { transform: scale(0.96); }
+  .portrait-wrap img {
+    width: 100%;
+    height: 100%;
+    border-radius: 32px;
+    object-fit: cover;
+    object-position: center 18%;
+    display: block;
+  }
+
+  .hero-eyebrow {
+    font-size: 11.5px;
+    font-weight: 500;
+    letter-spacing: 2.4px;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.62);
+    margin-bottom: 8px;
+  }
+
+  .hero-name {
+    font-size: clamp(34px, 5vw, 56px);
+    font-weight: 600;
+    letter-spacing: -1.4px;
+    line-height: 1.06;
+    margin-bottom: 10px;
+    text-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+  }
+  .hero-name em {
+    font-family: 'Instrument Serif', Georgia, serif;
+    font-style: italic;
+    font-weight: 400;
+    color: rgba(255, 220, 224, 0.95);
+    letter-spacing: -0.5px;
+  }
+
+  .hero-bio {
+    max-width: 500px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--text-secondary);
+    margin-bottom: 20px;
+  }
+
+  /* Liquid Glass CTA Buttons */
+  .hero-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .glass-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 22px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: #fff;
+    cursor: pointer;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    background: linear-gradient(145deg, rgba(255,255,255,0.18), rgba(255,255,255,0.06));
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    box-shadow:
+      0 10px 28px rgba(0, 0, 0, 0.35),
+      inset 0 1px 1px rgba(255, 255, 255, 0.45);
+    transition: transform 0.28s var(--spring), box-shadow 0.2s ease, background 0.2s ease;
+    overflow: hidden;
+  }
+  .glass-btn::after {
+    content: '';
+    position: absolute;
+    top: 0; left: -120%;
+    width: 60%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.28), transparent);
+    transform: skewX(-20deg);
+    transition: left 0.55s ease;
+    pointer-events: none;
+  }
+  .glass-btn:hover {
+    transform: translateY(-2px) scale(1.03);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.6);
+  }
+  .glass-btn:hover::after { left: 150%; }
+  .glass-btn:active {
+    transform: scale(0.94);
+    transition-duration: 0.1s;
+  }
+
+  .glass-btn-primary {
+    background: linear-gradient(145deg, rgba(200, 42, 62, 0.62), rgba(120, 20, 38, 0.45));
+    border-color: rgba(255, 160, 175, 0.45);
+  }
+
+  .dock-hint {
+    margin-top: 18px;
+    font-size: 11px;
+    letter-spacing: 0.8px;
+    color: var(--text-muted);
+  }
+
+  /* ===================== LIQUID GLASS DOCK ===================== */
+  #dock-wrapper {
+    position: fixed;
+    bottom: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 990;
+    animation: dockEnter 0.85s 0.25s var(--ease-out-expo) both;
+  }
+  @keyframes dockEnter {
+    from { opacity: 0; transform: translateX(-50%) translateY(45px) scale(0.92); }
+    to   { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+  }
+
+  #dock {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    padding: 9px 14px;
+    border-radius: 26px;
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.18) 0%,
+      rgba(255, 255, 255, 0.08) 100%
+    );
+    backdrop-filter: blur(36px) saturate(210%);
+    -webkit-backdrop-filter: blur(36px) saturate(210%);
+    border: 1px solid rgba(255, 255, 255, 0.30);
+    box-shadow:
+      0 24px 60px rgba(0, 0, 0, 0.58),
+      inset 0 1.5px 1px rgba(255, 255, 255, 0.48),
+      inset 0 -1px 1px rgba(255, 255, 255, 0.10);
+  }
+
+  .dock-sep {
+    width: 1px;
+    height: 40px;
+    background: rgba(255, 255, 255, 0.22);
+    margin: 0 3px 6px;
+    align-self: flex-end;
+  }
+
+  .dock-item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    transition: transform 0.24s var(--spring);
+    transform-origin: bottom center;
+    will-change: transform;
+  }
+  .dock-item:active {
+    transform: scale(0.88) translateY(0) !important;
+  }
+
+  .dock-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.26);
+    box-shadow:
+      0 8px 20px rgba(0, 0, 0, 0.42),
+      inset 0 1px 1px rgba(255, 255, 255, 0.48);
+  }
+  /* Apple Liquid Glass top specular highlight */
+  .dock-icon::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 46%;
+    background: linear-gradient(180deg, rgba(255,255,255,0.34) 0%, rgba(255,255,255,0.02) 100%);
+    pointer-events: none;
+  }
+
+  .dock-tooltip {
+    position: absolute;
+    bottom: calc(100% + 14px);
+    left: 50%;
+    transform: translateX(-50%) translateY(6px) scale(0.9);
+    padding: 5px 11px;
+    border-radius: 9px;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: #fff;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    background: rgba(20, 18, 26, 0.82);
+    backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+    transition: opacity 0.16s ease, transform 0.2s var(--spring);
+  }
+  .dock-item:hover .dock-tooltip {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+
+  .dock-dot {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.88);
+    box-shadow: 0 0 6px rgba(255, 255, 255, 0.8);
+    position: absolute;
+    bottom: -7px;
+    opacity: 0;
+    transform: scale(0);
+    transition: opacity 0.2s, transform 0.25s var(--spring);
+  }
+  .dock-item.open .dock-dot {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  @keyframes dockBounce {
+    0%   { transform: translateY(0) scale(1); }
+    30%  { transform: translateY(-20px) scale(1.12); }
+    55%  { transform: translateY(-4px) scale(0.98); }
+    78%  { transform: translateY(-11px) scale(1.05); }
+    100% { transform: translateY(0) scale(1); }
+  }
+  .dock-item.bouncing {
+    animation: dockBounce 0.55s var(--ease-out-expo);
+  }
+
+  /* Icon themes */
+  .bg-about      { background: linear-gradient(145deg, rgba(60, 62, 85, 0.85), rgba(28, 30, 44, 0.92)); }
+  .bg-figma      { background: linear-gradient(145deg, #252630, #14141a); }
+  .bg-photoshop  { background: linear-gradient(145deg, #002b4d, #001529); }
+  .bg-illustrator{ background: linear-gradient(145deg, #3b1700, #1f0a00); }
+  .bg-autocad    { background: linear-gradient(145deg, #9e1125, #4d0711); }
+  .bg-claude     { background: linear-gradient(145deg, #d97757, #9c4a30); }
+  .bg-chatgpt    { background: linear-gradient(145deg, #10a37f, #096850); }
+  .bg-mail       { background: linear-gradient(145deg, #3b82f6, #1d4ed8); }
+  .bg-connect    { background: linear-gradient(145deg, #22c55e, #15803d); }
+
+  /* ===================== APP WINDOWS ===================== */
+  .app-window {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    width: min(640px, 92vw);
+    max-height: 82vh;
+    border-radius: 26px;
+    background: linear-gradient(
+      155deg,
+      rgba(26, 24, 34, 0.78) 0%,
+      rgba(16, 15, 22, 0.86) 100%
+    );
+    backdrop-filter: blur(42px) saturate(200%);
+    -webkit-backdrop-filter: blur(42px) saturate(200%);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    box-shadow:
+      0 38px 90px rgba(0, 0, 0, 0.7),
+      inset 0 1px 1px rgba(255, 255, 255, 0.35),
+      inset 0 -1px 1px rgba(255, 255, 255, 0.06);
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+    opacity: 0;
+    transform: translate(-50%, -44%) scale(0.84);
+    transition:
+      opacity 0.3s var(--ease-out-expo),
+      transform 0.38s var(--spring),
+      width 0.3s var(--ease-out-expo),
+      max-height 0.3s var(--ease-out-expo);
+  }
+  .app-window.visible {
+    display: flex;
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  .app-window.closing {
+    opacity: 0;
+    transform: translate(-50%, -40%) scale(0.84);
+    transition: opacity 0.22s ease, transform 0.22s ease;
+  }
+  .app-window.minimizing {
+    opacity: 0;
+    transform: translate(-50%, 60%) scale(0.28);
+    transition: opacity 0.26s ease, transform 0.28s cubic-bezier(0.4, 0, 1, 1);
+  }
+  .app-window.expanded {
+    width: min(860px, 95vw);
+    max-height: 86vh;
+  }
+
+  .win-titlebar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.04);
+    cursor: grab;
+    flex-shrink: 0;
+  }
+  .win-titlebar:active { cursor: grabbing; }
+
+  .win-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .win-btn {
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    border: 1px solid rgba(0, 0, 0, 0.2);
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.18s var(--spring), filter 0.15s;
+  }
+  .win-btn:hover { transform: scale(1.18); filter: brightness(1.12); }
+  .win-btn:active { transform: scale(0.86); }
+  .win-close { background: #ff5f57; }
+  .win-min   { background: #febc2e; }
+  .win-max   { background: #28c840; }
+
+  .win-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.84);
+    letter-spacing: 0.2px;
+  }
+
+  .win-body {
+    padding: 24px 28px 28px;
+    overflow-y: auto;
+  }
+  .win-body::-webkit-scrollbar { width: 5px; }
+  .win-body::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 5px; }
+
+  .app-hero {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: 22px;
+  }
+  .app-badge-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border: 1px solid rgba(255, 255, 255, 0.26);
+    box-shadow: 0 12px 28px rgba(0,0,0,0.45), inset 0 1px 1px rgba(255,255,255,0.4);
+  }
+  .app-hero h2 {
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.4px;
+  }
+  .app-subtitle {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-top: 3px;
+  }
+  .xp-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 8px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 500;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  .sec-label {
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+  }
+
+  .pills-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+  .skill-pill {
+    padding: 6px 13px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 500;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: rgba(255, 255, 255, 0.88);
+    cursor: pointer;
+    transition: transform 0.2s var(--spring), background 0.2s, border-color 0.2s;
+  }
+  .skill-pill:hover {
+    transform: translateY(-2px);
+    background: rgba(255, 255, 255, 0.15);
+    border-color: rgba(255, 255, 255, 0.3);
+  }
+  .skill-pill:active { transform: scale(0.94); }
+  .skill-pill.active {
+    background: rgba(200, 42, 62, 0.32);
+    border-color: rgba(255, 130, 145, 0.5);
+    color: #fff;
+  }
+
+  .app-desc {
+    font-size: 14px;
+    line-height: 1.68;
+    color: var(--text-secondary);
+    margin-bottom: 20px;
+  }
+
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .info-card {
+    padding: 14px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  .info-card-val { font-size: 17px; font-weight: 600; color: #fff; margin-bottom: 3px; }
+  .info-card-lbl { font-size: 11px; color: var(--text-muted); }
+
+  /* Interactive playground card inside apps */
+  .mini-lab {
+    padding: 14px 16px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px dashed rgba(255, 255, 255, 0.2);
+    margin-bottom: 18px;
+    font-size: 12.5px;
+    color: var(--text-secondary);
+  }
+  .mini-lab-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    color: #fff;
+    font-weight: 500;
+  }
+
+  .win-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding-top: 6px;
+  }
+
+  /* ===================== CONNECT & MAIL FORMS ===================== */
+  .contact-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 13px 15px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    margin-bottom: 10px;
+    text-decoration: none;
+    color: #fff;
+    cursor: pointer;
+    transition: transform 0.24s var(--spring), background 0.18s, border-color 0.18s;
+  }
+  .contact-row:hover {
+    transform: translateX(4px);
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.25);
+  }
+  .contact-row:active { transform: scale(0.98); }
+  .contact-left { display: flex; align-items: center; gap: 12px; }
+  .contact-badge {
+    width: 38px; height: 38px;
+    border-radius: 11px;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(255, 255, 255, 0.1);
+    font-size: 17px;
+  }
+  .c-lbl { font-size: 10.5px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+  .c-val { font-size: 13.5px; font-weight: 500; margin-top: 1px; }
+  .c-act { font-size: 12px; color: var(--text-secondary); }
+
+  .mail-form { display: flex; flex-direction: column; gap: 12px; }
+  .glass-input {
+    width: 100%;
+    padding: 11px 14px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #fff;
+    font-family: inherit;
+    font-size: 13.5px;
+    outline: none;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .glass-input:focus {
+    border-color: rgba(255, 150, 165, 0.6);
+    background: rgba(255, 255, 255, 0.09);
+  }
+  textarea.glass-input { min-height: 96px; resize: vertical; }
+
+  /* ===================== TOAST ===================== */
+  #toast {
+    position: fixed;
+    top: 44px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-14px) scale(0.94);
+    padding: 9px 18px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: #fff;
+    z-index: 2000;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.22s ease, transform 0.3s var(--spring);
+  }
+  #toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+
+  html[data-theme="light"] {
+    --bg-base: #f3f1f3;
+    --glass-border: rgba(255, 255, 255, 0.72);
+    --text-primary: rgba(30, 25, 32, 0.96);
+    --text-secondary: rgba(30, 25, 32, 0.72);
+    --text-muted: rgba(30, 25, 32, 0.52);
+    color-scheme: light;
+  }
+  html[data-theme="light"] #wallpaper {
+    background:
+      radial-gradient(ellipse 65% 55% at 50% 42%, rgba(218, 112, 128, 0.24) 0%, transparent 65%),
+      radial-gradient(ellipse 50% 45% at 18% 22%, rgba(225, 160, 170, 0.24) 0%, transparent 60%),
+      radial-gradient(ellipse 45% 50% at 82% 75%, rgba(225, 180, 130, 0.2) 0%, transparent 60%),
+      linear-gradient(160deg, #f8f6f7 0%, #f1e9eb 48%, #f5f3f5 100%);
+  }
+  html[data-theme="light"] #wallpaper::after { opacity: 0.018; }
+  html[data-theme="light"] .orb-1 { opacity: 0.22; }
+  html[data-theme="light"] .orb-2 { opacity: 0.16; }
+  html[data-theme="light"] #menubar {
+    background: rgba(255, 255, 255, 0.62);
+    border-bottom-color: rgba(40, 30, 40, 0.12);
+    color: var(--text-primary);
+  }
+  html[data-theme="light"] .menu-right { color: var(--text-primary); }
+  html[data-theme="light"] .menu-item,
+  html[data-theme="light"] .menu-brand { color: var(--text-primary); }
+  html[data-theme="light"] .menu-item:hover { background: rgba(40, 30, 40, 0.08); }
+  html[data-theme="light"] .theme-toggle-track {
+    background: rgba(75, 58, 68, 0.42);
+    border-color: rgba(75, 58, 68, 0.22);
+  }
+  html[data-theme="light"] .theme-toggle:hover .theme-toggle-track { background: rgba(75, 58, 68, 0.55); }
+  html[data-theme="light"] .theme-toggle-thumb { transform: translateX(16px); }
+  html[data-theme="light"] .hero-eyebrow { color: var(--text-secondary); }
+  html[data-theme="light"] .hero-name { text-shadow: 0 8px 32px rgba(70, 40, 50, 0.12); }
+  html[data-theme="light"] .hero-name em { color: #a33e52; }
+  html[data-theme="light"] .portrait-wrap {
+    background: linear-gradient(145deg, #fff, rgba(180, 30, 50, 0.48), rgba(255, 255, 255, 0.58));
+    box-shadow: 0 18px 48px rgba(60, 35, 45, 0.2), 0 0 38px rgba(175, 24, 42, 0.16);
+  }
+  html[data-theme="light"] .liquid-glass,
+  html[data-theme="light"] .float-card {
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.84), rgba(255, 255, 255, 0.58));
+    border-color: rgba(255, 255, 255, 0.86);
+    box-shadow: 0 18px 44px rgba(50, 35, 45, 0.14), inset 0 1px 1px rgba(255, 255, 255, 0.9);
+  }
+  html[data-theme="light"] .glass-btn {
+    color: var(--text-primary);
+    border-color: rgba(55, 40, 50, 0.16);
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.86), rgba(255, 255, 255, 0.62));
+    box-shadow: 0 8px 24px rgba(50, 35, 45, 0.12), inset 0 1px 1px rgba(255, 255, 255, 0.9);
+  }
+  html[data-theme="light"] .glass-btn:hover { box-shadow: 0 12px 30px rgba(50, 35, 45, 0.18); }
+  html[data-theme="light"] .glass-btn-primary {
+    color: #fff;
+    background: linear-gradient(145deg, rgba(185, 48, 69, 0.92), rgba(130, 28, 46, 0.86));
+    border-color: rgba(160, 42, 60, 0.42);
+  }
+  html[data-theme="light"] #dock {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.84), rgba(248, 245, 248, 0.68));
+    border-color: rgba(255, 255, 255, 0.9);
+    box-shadow: 0 20px 50px rgba(50, 35, 45, 0.2), inset 0 1.5px 1px rgba(255, 255, 255, 0.95);
+  }
+  html[data-theme="light"] .dock-sep { background: rgba(40, 30, 40, 0.2); }
+  html[data-theme="light"] .dock-tooltip {
+    color: var(--text-primary);
+    background: rgba(255, 255, 255, 0.94);
+    border-color: rgba(50, 35, 45, 0.16);
+    box-shadow: 0 8px 20px rgba(50, 35, 45, 0.16);
+  }
+  html[data-theme="light"] .dock-dot {
+    background: rgba(65, 45, 55, 0.72);
+    box-shadow: 0 0 6px rgba(65, 45, 55, 0.28);
+  }
+  html[data-theme="light"] .app-window {
+    background: linear-gradient(155deg, rgba(255, 255, 255, 0.94), rgba(246, 242, 246, 0.94));
+    border-color: rgba(255, 255, 255, 0.9);
+    box-shadow: 0 32px 80px rgba(50, 35, 45, 0.26), inset 0 1px 1px rgba(255, 255, 255, 0.95);
+  }
+  html[data-theme="light"] .win-titlebar {
+    border-bottom-color: rgba(50, 35, 45, 0.12);
+    background: rgba(255, 255, 255, 0.42);
+  }
+  html[data-theme="light"] .win-title,
+  html[data-theme="light"] .info-card-val,
+  html[data-theme="light"] .mini-lab-head { color: var(--text-primary); }
+  html[data-theme="light"] .xp-chip,
+  html[data-theme="light"] .skill-pill,
+  html[data-theme="light"] .info-card,
+  html[data-theme="light"] .mini-lab,
+  html[data-theme="light"] .contact-row,
+  html[data-theme="light"] .contact-badge,
+  html[data-theme="light"] .glass-input {
+    color: var(--text-primary);
+    background: rgba(70, 50, 65, 0.045);
+    border-color: rgba(70, 50, 65, 0.13);
+  }
+  html[data-theme="light"] .skill-pill:hover,
+  html[data-theme="light"] .contact-row:hover,
+  html[data-theme="light"] .glass-input:focus { background: rgba(70, 50, 65, 0.09); }
+  html[data-theme="light"] .skill-pill.active {
+    color: #84243a;
+    background: rgba(200, 42, 62, 0.12);
+    border-color: rgba(170, 40, 58, 0.34);
+  }
+  html[data-theme="light"] .glass-input::placeholder { color: rgba(30, 25, 32, 0.48); }
+  html[data-theme="light"] #toast { color: var(--text-primary); }
+
+  @media (max-width: 820px) {
+    .menu-left { gap: 5px; }
+    .menu-item { padding-left: 4px; padding-right: 4px; }
+    .menu-right { gap: 7px; }
+  }
+
+  /* ===================== RESPONSIVE ===================== */
+  @media (max-width: 820px) {
+    .float-card { display: none; }
+  }
+  @media (max-width: 600px) {
+    #menubar { padding: 0 10px; }
+    .menu-left .menu-item:not(.menu-brand) { display: none; }
+    .menu-right { gap: 10px; }
+    #dock { gap: 5px; padding: 7px 10px; border-radius: 20px; }
+    .dock-icon { width: 42px; height: 42px; border-radius: 12px; }
+    .dock-icon svg { width: 22px; height: 22px; }
+    .win-body { padding: 18px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="wallpaper"></div>
+<div class="ambient-orb orb-1"></div>
+<div class="ambient-orb orb-2"></div>
+
+<!-- macOS Menu Bar -->
+<header id="menubar">
+  <div class="menu-left">
+    <span class="menu-item menu-brand" onclick="openApp('about')">&#63743; Ankon</span>
+    <span class="menu-item" onclick="openApp('about')">About</span>
+    <span class="menu-item" onclick="openApp('figma')">Design</span>
+    <span class="menu-item" onclick="openApp('connect')">Connect</span>
+  </div>
+  <div class="menu-right">
+    <button class="theme-toggle" id="theme-toggle" type="button" role="switch" aria-label="Light mode" aria-checked="false" title="Toggle light mode" onclick="toggleTheme()">
+      <span class="theme-toggle-track" aria-hidden="true"><span class="theme-toggle-thumb"></span></span>
+    </button>
+    <span id="clock">15:15</span>
+  </div>
+</header>
+
+<!-- Desktop Hero Stage -->
+<main id="desktop">
+  <section class="hero-stage" id="hero-stage">
+
+    <!-- Floating Liquid Glass Widgets -->
+    <div class="float-card liquid-glass fc-left-top" onclick="openApp('about')">
+      <div class="fc-kicker">Current Position</div>
+      <div class="fc-title">Visa Processing Professional</div>
+      <div class="fc-sub">Consultancy Firm</div>
+    </div>
+
+    <div class="float-card liquid-glass fc-right-top" onclick="openApp('autocad')">
+      <div class="fc-kicker">Education</div>
+      <div class="fc-title">Diploma in Civil Eng.</div>
+      <div class="fc-sub">Precision &amp; Structure</div>
+    </div>
+
+    <div class="float-card liquid-glass fc-left-bot" onclick="openApp('figma')">
+      <div class="fc-kicker">Creative Stack</div>
+      <div class="fc-title">Figma · Ps · Ai · CAD</div>
+      <div class="fc-sub">Click dock apps below</div>
+    </div>
+
+    <div class="float-card liquid-glass fc-right-bot" onclick="openApp('claude')">
+      <div class="fc-kicker">AI Workflow</div>
+      <div class="fc-title">Claude &amp; ChatGPT</div>
+      <div class="fc-sub">Accelerated ideation</div>
+    </div>
+
+    <!-- Centerpiece Portrait -->
+    <div class="portrait-wrap" onclick="openApp('about')" title="Click to open About Me">
+      <img src="portrait.png" alt="Suvodip Chandra Ankon" />
+    </div>
+
+    <div class="hero-eyebrow">Designer &nbsp;·&nbsp; Civil Engineer &nbsp;·&nbsp; Visa Processing Professional</div>
+    <h1 class="hero-name">Suvodip Chandra <em>Ankon</em></h1>
+    <p class="hero-bio">
+      Blending the structural discipline of Civil Engineering with modern visual design, AI-assisted workflows, and client-focused consultancy.
+    </p>
+
+    <div class="hero-actions">
+      <button class="glass-btn glass-btn-primary" onclick="openApp('connect')">
+        <span>✦</span> Connect
+      </button>
+      <button class="glass-btn" onclick="openApp('mail')">
+        <span>✉</span> Mail Me
+      </button>
+    </div>
+
+    <div class="dock-hint">Launch any app in the Liquid Glass Dock below</div>
+  </section>
+</main>
+
+<!-- Liquid Glass Dock -->
+<div id="dock-wrapper">
+  <nav id="dock" aria-label="Application Dock">
+
+    <!-- About / Finder -->
+    <div class="dock-item" id="di-about" onclick="openApp('about')">
+      <div class="dock-icon bg-about">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <rect x="3" y="4" width="22" height="20" rx="5" stroke="white" stroke-width="1.8" fill="rgba(255,255,255,0.12)"/>
+          <path d="M14 4v20" stroke="white" stroke-width="1.6"/>
+          <circle cx="9.5" cy="11.5" r="1.4" fill="white"/>
+          <circle cx="18.5" cy="11.5" r="1.4" fill="white"/>
+          <path d="M9.5 17.5c1.4 1.6 7.6 1.6 9 0" stroke="white" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <span class="dock-tooltip">About Me</span>
+      <span class="dock-dot"></span>
+    </div>
+
+    <!-- Figma -->
+    <div class="dock-item" id="di-figma" onclick="openApp('figma')">
+      <div class="dock-icon bg-figma">
+        <svg width="26" height="26" viewBox="0 0 38 38" fill="none">
+          <path d="M12.5 2H19v11.3h-6.5a5.65 5.65 0 110-11.3z" fill="#F24E1E"/>
+          <path d="M19 2h6.5a5.65 5.65 0 110 11.3H19V2z" fill="#FF7262"/>
+          <path d="M19 13.3h6.5a5.65 5.65 0 110 11.3H19V13.3z" fill="#1ABCFE"/>
+          <path d="M6.85 19a5.65 5.65 0 015.65-5.65H19v11.3h-6.5A5.65 5.65 0 016.85 19z" fill="#A259FF"/>
+          <path d="M6.85 30.3a5.65 5.65 0 015.65-5.65H19v5.65a5.65 5.65 0 11-12.15 0z" fill="#0ACF83"/>
+        </svg>
+      </div>
+      <span class="dock-tooltip">Figma</span>
+      <span class="dock-dot"></span>
+    </div>
+
+    <!-- Photoshop -->
+    <div class="dock-item" id="di-photoshop" onclick="openApp('photoshop')">
+      <div class="dock-icon bg-photoshop">
+        <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
+          <text x="4" y="23" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="18" fill="#31A8FF">Ps</text>
+        </svg>
+      </div>
+      <span class="dock-tooltip">Photoshop</span>
+      <span class="dock-dot"></span>
+    </div>
+
+    <!-- Illustrator -->
+    <div class="dock-item" id="di-illustrator" onclick="openApp('illustrator')">
+      <div class="dock-icon bg-illustrator">
+        <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
+          <text x="5" y="23" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="18" fill="#FF9A00">Ai</text>
+        </svg>
+      </div>
+      <span class="dock-tooltip">Illustrator</span>
+      <span class="dock-dot"></span>
+    </div>
+
+    <!-- AutoCAD -->
+    <div class="dock-item" id="di-autocad" onclick="openApp('autocad')">
+      <div class="dock-icon bg-autocad">
+        <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
+          <path d="M16 5L6 26h4.6l2.1-4.8h6.6L21.4 26H26L16 5zm-1.6 12.2L16 12.8l1.6 4.4h-3.2z" fill="white"/>
+        </svg>
+      </div>
+      <span class="dock-tooltip">AutoCAD</span>
+      <span class="dock-dot"></span>
+    </div>
+
+    <div class="dock-sep"></div>
+
+    <!-- Claude -->
+    <div class="dock-item" id="di-claude" onclick="openApp('claude')">
+      <div class="dock-icon bg-claude">
+        <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
+          <path d="M16 4v24M4 16h24M7.5 7.5l17 17M24.5 7.5l-17 17" stroke="white" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <span class="dock-tooltip">Claude AI</span>
+      <span class="dock-dot"></span>
+    </div>
+
+    <!-- ChatGPT -->
+    <div class="dock-item" id="di-chatgpt" onclick="openApp('chatgpt')">
+      <div class="dock-icon bg-chatgpt">
+        <svg width="27" height="27" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="7.5" stroke="white" stroke-width="1.8" stroke-dasharray="4 2"/>
+          <circle cx="12" cy="12" r="3" stroke="white" stroke-width="1.8"/>
+        </svg>
+      </div>
+      <span class="dock-tooltip">ChatGPT</span>
+      <span class="dock-dot"></span>
+    </div>
+
+    <div class="dock-sep"></div>
+
+    <!-- Mail -->
+    <div class="dock-item" id="di-mail" onclick="openApp('mail')">
+      <div class="dock-icon bg-mail">
+        <svg width="27" height="27" viewBox="0 0 28 28" fill="none">
+          <rect x="3" y="6" width="22" height="16" rx="3.5" stroke="white" stroke-width="1.9"/>
+          <path d="M4.5 7.5L14 15l9.5-7.5" stroke="white" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <span class="dock-tooltip">Mail Me</span>
+      <span class="dock-dot"></span>
+    </div>
+
+    <!-- Connect -->
+    <div class="dock-item" id="di-connect" onclick="openApp('connect')">
+      <div class="dock-icon bg-connect">
+        <svg width="27" height="27" viewBox="0 0 28 28" fill="none">
+          <path d="M6 19.5l-1.5 4.5 4.6-1.4A9.5 9.5 0 106 19.5z" stroke="white" stroke-width="1.9" stroke-linejoin="round"/>
+          <circle cx="11" cy="13.5" r="1.2" fill="white"/>
+          <circle cx="14.5" cy="13.5" r="1.2" fill="white"/>
+          <circle cx="18" cy="13.5" r="1.2" fill="white"/>
+        </svg>
+      </div>
+      <span class="dock-tooltip">Connect</span>
+      <span class="dock-dot"></span>
+    </div>
+
+  </nav>
+</div>
+
+<!-- ===================== WINDOWS ===================== -->
+
+<!-- 1. ABOUT ME -->
+<div class="app-window" id="win-about">
+  <div class="win-titlebar">
+    <div class="win-controls">
+      <button class="win-btn win-close" onclick="closeApp('about')" title="Close"></button>
+      <button class="win-btn win-min" onclick="minimizeApp('about')" title="Minimize"></button>
+      <button class="win-btn win-max" onclick="toggleExpand('about')" title="Expand"></button>
+    </div>
+    <div class="win-title">About Me — Suvodip Chandra Ankon</div>
+    <div style="width:52px"></div>
+  </div>
+  <div class="win-body">
+    <div class="app-hero">
+      <div class="app-badge-icon" style="overflow:hidden;padding:0">
+        <img src="portrait.png" alt="Suvodip" style="width:100%;height:100%;object-fit:cover;object-position:center 18%" />
+      </div>
+      <div>
+        <h2>Suvodip Chandra Ankon</h2>
+        <div class="app-subtitle">Visa Processing Professional · Civil Engineering Graduate · Designer</div>
+        <span class="xp-chip">✦ Minimalist · Detail-Driven</span>
+      </div>
+    </div>
+
+    <div class="info-grid">
+      <div class="info-card">
+        <div class="info-card-val">Visa Processing Professional</div>
+        <div class="info-card-lbl">Consultancy Firm</div>
+      </div>
+      <div class="info-card">
+        <div class="info-card-val">Civil Eng.</div>
+        <div class="info-card-lbl">Diploma Graduate</div>
+      </div>
+      <div class="info-card">
+        <div class="info-card-val">Design + AI</div>
+        <div class="info-card-lbl">Figma · Ps · CAD · AI</div>
+      </div>
+    </div>
+
+    <div class="sec-label">Profile Summary</div>
+    <p class="app-desc">
+      I am a multidisciplinary creative and consultant with a Diploma in Civil Engineering, currently working as a Visa Processing Professional at a consultancy firm. My engineering background gives me a structured, precision-first approach to visual design, CAD drafting, and AI-powered problem solving.
+    </p>
+
+    <div class="win-footer">
+      <button class="glass-btn" onclick="openApp('mail')">✉ Mail Me</button>
+      <button class="glass-btn glass-btn-primary" onclick="openApp('connect')">✦ Connect</button>
+    </div>
+  </div>
+</div>
+
+<!-- 2. FIGMA -->
+<div class="app-window" id="win-figma">
+  <div class="win-titlebar">
+    <div class="win-controls">
+      <button class="win-btn win-close" onclick="closeApp('figma')"></button>
+      <button class="win-btn win-min" onclick="minimizeApp('figma')"></button>
+      <button class="win-btn win-max" onclick="toggleExpand('figma')"></button>
+    </div>
+    <div class="win-title">Figma — UI/UX &amp; Prototyping</div>
+    <div style="width:52px"></div>
+  </div>
+  <div class="win-body">
+    <div class="app-hero">
+      <div class="app-badge-icon bg-figma">
+        <svg width="32" height="32" viewBox="0 0 38 38" fill="none">
+          <path d="M12.5 2H19v11.3h-6.5a5.65 5.65 0 110-11.3z" fill="#F24E1E"/>
+          <path d="M19 2h6.5a5.65 5.65 0 110 11.3H19V2z" fill="#FF7262"/>
+          <path d="M19 13.3h6.5a5.65 5.65 0 110 11.3H19V13.3z" fill="#1ABCFE"/>
+          <path d="M6.85 19a5.65 5.65 0 015.65-5.65H19v11.3h-6.5A5.65 5.65 0 016.85 19z" fill="#A259FF"/>
+          <path d="M6.85 30.3a5.65 5.65 0 015.65-5.65H19v5.65a5.65 5.65 0 11-12.15 0z" fill="#0ACF83"/>
+        </svg>
+      </div>
+      <div>
+        <h2>Figma</h2>
+        <div class="app-subtitle">Interface Architecture &amp; Design Systems</div>
+        <span class="xp-chip">⚡ 2+ Years Experience</span>
+      </div>
+    </div>
+
+    <div class="sec-label">What I Do Best (Click to highlight)</div>
+    <div class="pills-wrap">
+      <span class="skill-pill active" onclick="this.classList.toggle('active')">UI/UX Design</span>
+      <span class="skill-pill active" onclick="this.classList.toggle('active')">Auto Layout</span>
+      <span class="skill-pill" onclick="this.classList.toggle('active')">Interactive Prototypes</span>
+      <span class="skill-pill" onclick="this.classList.toggle('active')">Design Systems</span>
+      <span class="skill-pill" onclick="this.classList.toggle('active')">Wireframing</span>
+      <span class="skill-pill" onclick="this.classList.toggle('active')">Landing Pages</span>
+    </div>
+
+    <div class="sec-label">Experience &amp; Approach</div>
+    <p class="app-desc">
+      I use Figma to translate ideas into clean, structured, and responsive user interfaces. Focusing on visual hierarchy, consistent spacing, and reusable component libraries, I craft prototypes that feel intuitive before a single line of code is written.
+    </p>
+
+    <div class="mini-lab">
+      <div class="mini-lab-head">
+        <span>🎨 Live Token Preview</span>
+        <button class="glass-btn" style="padding:5px 12px;font-size:11px" onclick="cycleAccent()">Switch Accent</button>
+      </div>
+      <span>Tap "Switch Accent" to test live theme mood across the desktop.</span>
+    </div>
+
+    <div class="win-footer">
+      <button class="glass-btn" onclick="closeApp('figma')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- 3. PHOTOSHOP -->
+<div class="app-window" id="win-photoshop">
+  <div class="win-titlebar">
+    <div class="win-controls">
+      <button class="win-btn win-close" onclick="closeApp('photoshop')"></button>
+      <button class="win-btn win-min" onclick="minimizeApp('photoshop')"></button>
+      <button class="win-btn win-max" onclick="toggleExpand('photoshop')"></button>
+    </div>
+    <div class="win-title">Adobe Photoshop — Visual Craft</div>
+    <div style="width:52px"></div>
+  </div>
+  <div class="win-body">
+    <div class="app-hero">
+      <div class="app-badge-icon bg-photoshop">
+        <svg width="34" height="34" viewBox="0 0 32 32" fill="none">
+          <text x="4" y="23" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="18" fill="#31A8FF">Ps</text>
+        </svg>
+      </div>
+      <div>
+        <h2>Adobe Photoshop</h2>
+        <div class="app-subtitle">Retouching · Compositing · Social Media Visuals</div>
+        <span class="xp-chip">⚡ 3+ Years Experience</span>
+      </div>
+    </div>
+
+    <div class="sec-label">What I Do Best</div>
+    <div class="pills-wrap">
+      <span class="skill-pill active" onclick="this.classList.toggle('active')">Portrait Retouching</span>
+      <span class="skill-pill active" onclick="this.classList.toggle('active')">Color Grading</span>
+      <span class="skill-pill" onclick="this.classList.toggle('active')">Key Visuals &amp; Posters</span>
+      <span class="skill-pill" onclick="this.classList.toggle('active')">Clean Masking</span>
+      <span class="skill-pill" onclick="this.classList.toggle('active')">Brand Creatives</span>
+    </div>
+
+    <div class="sec-label">Experience &amp; Approach</div>
+    <p class="app-desc">
+      From crisp editorial portraits and mood-driven color grading to high-impact social media graphics, I use Photoshop with non-destructive layer workflows to deliver polished, publication-ready visuals.
+    </p>
+
+    <div class="win-footer">
+      <button class="glass-btn" onclick="closeApp('photoshop')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- 4. ILLUSTRATOR -->
+<div class="app-window" id="win-illustrator">
+  <div class="win-titlebar">
+    <div class="win-controls">
+      <button class="win-btn win-close" onclick="closeApp('illustrator')"></button>
+      <button class="win-btn win-min" onclick="minimizeApp('illustrator')"></button>
+      <button class="win-btn win-max" onclick="toggleExpand('illustrator')"></button>
+    </div>
+    <div class="win-title">Adobe Illustrator — Vector &amp; Identity</div>
+    <div style="width:52px"></div>
+  </div>
+  <div class="win-body">
+    <div class="app-hero">
+      <div class="app-badge-icon bg-illustrator">
+        <svg width="34" height="34" viewBox="0 0 32 32" fill="none">
+          <text x="5" y="23" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="18" fill="#FF9A00">Ai</text>
+        </svg>
+      </div>
+      <div>
+        <h2>Adobe Illustrator</h2>
+        <div class="app-subtitle">Brand Identity · Logos · Precision Vectors</div>
+        <span class="xp-chip">⚡ 2+ Years Experience</span>
+      </div>
+    </div>
+
+    <div class="sec-label">What I Do Best</div>
+    <div class="pills-wrap">
+      <span class="skill-pill active" onclick="this.classList.toggle('active')">Minimal Logo Design</span>
+      <span class="skill-pill active" onclick="this.classList.toggle('active')">Vector Illustration</span>
+      <span class="skill-pill" onclick="this.classList.toggle('active')">Custom Iconography</span>
+      <span class="skill-pill" onclick="this.classList.toggle('active')">Typography Systems</span>
+      <span class="skill-pill" onclick="this.classList.toggle('active')">Print Collateral</span>
+    </div>
+
+    <div class="sec-label">Experience &amp; Approach</div>
+    <p class="app-desc">
+      Built on geometric discipline, my vector work focuses on clean Bézier curves, balanced proportions, and timeless brand marks that scale effortlessly from favicons to large-format print.
+    </p>
+
+    <div class="win-footer">
+      <button class="glass-btn" onclick="closeApp('illustrator')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- 5. AUTOCAD -->
+<div class="app-window" id="win-autocad">
+  <div class="win-titlebar">
+    <div class="win-controls">
+      <button class="win-btn win-close" onclick="closeApp('autocad')"></button>
+      <button class="win-btn win-min" onclick="minimizeApp('autocad')"></button>
+      <button class="win-btn win-max" onclick="toggleExpand('autocad')"></button>
+    </div>
+    <div class="win-title">AutoCAD — Civil &amp; Technical Drafting</div>
+    <div style="width:52px"></div>
+  </div>
+  <div class="win-body">
+    <div class="app-hero">
+      <div class="app-badge-icon bg-autocad">
+        <svg width="34" height="34" viewBox="0 0 32 32" fill="none">
+          <path d="M16 5L6 26h4.6l2.1-4.8h6.6L21.4 26H26L16 5zm-1.6 12.2L16 12.8l1.6 4.4h-3.2z" fill="white"/>
+        </svg>
+      </div>
+      <div>
+        <h2>AutoCAD</h2>
+        <div class="app-subtitle">2D Drafting · Structural &amp; Architectural Plans</div>
+        <span class="xp-chip">🎓 Diploma in Civil Engineering</span>
+      </div>
+    </div>
+
+    <div class="sec-label">What I Do Best</div>
+    <div class="pills-wrap">
+      <span class="skill-pill active" onclick="this.classList.toggle('active')">2D Floor Plans</span>
+      <span class="skill-pill active" onclick="this.classList.toggle('active')">Structural Detailing</span>
+      <span class="skill-pill" onclick="this.classList.toggle('active')">Site Layouts</span>
+      <span class="skill-pill" onclick="this.classList.toggle('active')">Sections &amp; Elevations</span>
+      <span class="skill-pill" onclick="this.classList.toggle('active')">Layer Standards</span>
+    </div>
+
+    <div class="sec-label">Experience &amp; Approach</div>
+    <p class="app-desc">
+      With a Diploma in Civil Engineering, AutoCAD is my bridge between technical accuracy and spatial design. I draft clean, properly annotated 2D architectural and structural drawings with strict layer discipline and build-ready clarity.
+    </p>
+
+    <div class="win-footer">
+      <button class="glass-btn" onclick="closeApp('autocad')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- 6. CLAUDE -->
+<div class="app-window" id="win-claude">
+  <div class="win-titlebar">
+    <div class="win-controls">
+      <button class="win-btn win-close" onclick="closeApp('claude')"></button>
+      <button class="win-btn win-min" onclick="minimizeApp('claude')"></button>
+      <button class="win-btn win-max" onclick="toggleExpand('claude')"></button>
+    </div>
+    <div class="win-title">Claude AI — Creative &amp; Strategic Partner</div>
+    <div style="width:52px"></div>
+  </div>
+  <div class="win-body">
+    <div class="app-hero">
+      <div class="app-badge-icon bg-claude">
+        <svg width="34" height="34" viewBox="0 0 32 32" fill="none">
+          <path d="M16 4v24M4 16h24M7.5 7.5l17 17M24.5 7.5l-17 17" stroke="white" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div>
+        <h2>Claude AI</h2>
+        <div class="app-subtitle">Design Thinking · UX Copy · Rapid Prototyping</div>
+        <span class="xp-chip">⚡ Daily Workflow</span>
+      </div>
+    </div>
+
+    <div class="sec-label">What I Do Best</div>
+    <div class="pills-wrap">
+      <span class="skill-pill active" onclick="this.classList.toggle('active')">UX Microcopy</span>
+      <span class="skill-pill active" onclick="this.classList.toggle('active')">Concept Structuring</span>
+      <span class="skill-pill" onclick="this.classList.toggle('active')">Interactive Web Prototypes</span>
+      <span class="skill-pill" onclick="this.classList.toggle('active')">Consultancy Documentation</span>
+    </div>
+
+    <div class="sec-label">Experience &amp; Approach</div>
+    <p class="app-desc">
+      I integrate Claude into my daily creative and consultancy workflow to refine design briefs, write crisp interface copy, and turn concepts into interactive digital experiences faster without sacrificing craft.
+    </p>
+
+    <div class="win-footer">
+      <button class="glass-btn" onclick="closeApp('claude')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- 7. CHATGPT -->
+<div class="app-window" id="win-chatgpt">
+  <div class="win-titlebar">
+    <div class="win-controls">
+      <button class="win-btn win-close" onclick="closeApp('chatgpt')"></button>
+      <button class="win-btn win-min" onclick="minimizeApp('chatgpt')"></button>
+      <button class="win-btn win-max" onclick="toggleExpand('chatgpt')"></button>
+    </div>
+    <div class="win-title">ChatGPT — Ideation &amp; Productivity</div>
+    <div style="width:52px"></div>
+  </div>
+  <div class="win-body">
+    <div class="app-hero">
+      <div class="app-badge-icon bg-chatgpt">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="7.5" stroke="white" stroke-width="1.8" stroke-dasharray="4 2"/>
+          <circle cx="12" cy="12" r="3" stroke="white" stroke-width="1.8"/>
+        </svg>
+      </div>
+      <div>
+        <h2>ChatGPT</h2>
+        <div class="app-subtitle">Research · Prompt Engineering · Workflow Speed</div>
+        <span class="xp-chip">⚡ Daily Workflow</span>
+      </div>
+    </div>
+
+    <div class="sec-label">What I Do Best</div>
+    <div class="pills-wrap">
+      <span class="skill-pill active" onclick="this.classList.toggle('active')">Prompt Engineering</span>
+      <span class="skill-pill active" onclick="this.classList.toggle('active')">Client Communication</span>
+      <span class="skill-pill" onclick="this.classList.toggle('active')">Rapid Research</span>
+      <span class="skill-pill" onclick="this.classList.toggle('active')">Process Checklists</span>
+    </div>
+
+    <div class="sec-label">Experience &amp; Approach</div>
+    <p class="app-desc">
+      ChatGPT powers my rapid brainstorming, research synthesis, and client communication drafting—allowing me to stay organized across both consultancy operations and creative design projects.
+    </p>
+
+    <div class="win-footer">
+      <button class="glass-btn" onclick="closeApp('chatgpt')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- 8. MAIL ME -->
+<div class="app-window" id="win-mail">
+  <div class="win-titlebar">
+    <div class="win-controls">
+      <button class="win-btn win-close" onclick="closeApp('mail')"></button>
+      <button class="win-btn win-min" onclick="minimizeApp('mail')"></button>
+      <button class="win-btn win-max" onclick="toggleExpand('mail')"></button>
+    </div>
+    <div class="win-title">Mail — Send a Message</div>
+    <div style="width:52px"></div>
+  </div>
+  <div class="win-body">
+    <div class="app-hero">
+      <div class="app-badge-icon bg-mail">
+        <svg width="30" height="30" viewBox="0 0 28 28" fill="none">
+          <rect x="3" y="6" width="22" height="16" rx="3.5" stroke="white" stroke-width="1.9"/>
+          <path d="M4.5 7.5L14 15l9.5-7.5" stroke="white" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div>
+        <h2>Mail Me</h2>
+        <div class="app-subtitle">info.shuvodipankon@gmail.com</div>
+      </div>
+    </div>
+
+    <form class="mail-form" onsubmit="sendMail(event)">
+      <input class="glass-input" type="text" id="mail-subject" placeholder="Subject (e.g., Design Project / Consultation)" required />
+      <textarea class="glass-input" id="mail-body" placeholder="Write your message for Suvodip..." required></textarea>
+      <div class="win-footer">
+        <button type="button" class="glass-btn" onclick="copyText('info.shuvodipankon@gmail.com', 'Email copied!')">Copy Email</button>
+        <button type="submit" class="glass-btn glass-btn-primary">Send via Mail App →</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 9. CONNECT -->
+<div class="app-window" id="win-connect">
+  <div class="win-titlebar">
+    <div class="win-controls">
+      <button class="win-btn win-close" onclick="closeApp('connect')"></button>
+      <button class="win-btn win-min" onclick="minimizeApp('connect')"></button>
+      <button class="win-btn win-max" onclick="toggleExpand('connect')"></button>
+    </div>
+    <div class="win-title">Connect with Suvodip</div>
+    <div style="width:52px"></div>
+  </div>
+  <div class="win-body">
+    <div class="app-hero">
+      <div class="app-badge-icon bg-connect">
+        <svg width="30" height="30" viewBox="0 0 28 28" fill="none">
+          <path d="M6 19.5l-1.5 4.5 4.6-1.4A9.5 9.5 0 106 19.5z" stroke="white" stroke-width="1.9" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div>
+        <h2>Let's Connect</h2>
+        <div class="app-subtitle">Direct channels — fast response</div>
+      </div>
+    </div>
+
+    <a class="contact-row" href="https://wa.me/8801753378658" target="_blank" rel="noopener">
+      <div class="contact-left">
+        <div class="contact-badge">💬</div>
+        <div>
+          <div class="c-lbl">WhatsApp</div>
+          <div class="c-val">01753378658</div>
+        </div>
+      </div>
+      <span class="c-act">Open Chat →</span>
+    </a>
+
+    <a class="contact-row" href="mailto:info.shuvodipankon@gmail.com">
+      <div class="contact-left">
+        <div class="contact-badge">✉️</div>
+        <div>
+          <div class="c-lbl">Email</div>
+          <div class="c-val">info.shuvodipankon@gmail.com</div>
+        </div>
+      </div>
+      <span class="c-act">Mail →</span>
+    </a>
+
+    <a class="contact-row" href="https://www.linkedin.com/in/shuvodip-ankon/" target="_blank" rel="noopener">
+      <div class="contact-left">
+        <div class="contact-badge">💼</div>
+        <div>
+          <div class="c-lbl">LinkedIn</div>
+          <div class="c-val">linkedin.com/in/shuvodip-ankon</div>
+        </div>
+      </div>
+      <span class="c-act">View Profile →</span>
+    </a>
+
+    <div class="contact-row" onclick="copyText('01753378658', 'Phone number copied!')">
+      <div class="contact-left">
+        <div class="contact-badge">📱</div>
+        <div>
+          <div class="c-lbl">Phone</div>
+          <div class="c-val">01753378658</div>
+        </div>
+      </div>
+      <span class="c-act">Tap to Copy</span>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="liquid-glass">Copied!</div>
+
+<script>
+  // ===================== LIVE CLOCK =====================
+  function updateClock() {
+    const now = new Date();
+    const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const h = String(now.getHours()).padStart(2, '0');
+    const m = String(now.getMinutes()).padStart(2, '0');
+    document.getElementById('clock').textContent = `${days[now.getDay()]} ${h}:${m}`;
+  }
+  updateClock();
+  setInterval(updateClock, 10000);
+
+  // ===================== WINDOW MANAGER =====================
+  let topZ = 400;
+  const openSet = new Set();
+
+  function bringToFront(win) {
+    topZ += 1;
+    win.style.zIndex = topZ;
+  }
+
+  function openApp(id) {
+    const win = document.getElementById('win-' + id);
+    const dockItem = document.getElementById('di-' + id);
+    if (!win) return;
+
+    if (dockItem) {
+      dockItem.classList.remove('bouncing');
+      void dockItem.offsetWidth;
+      dockItem.classList.add('bouncing');
+      dockItem.classList.add('open');
+    }
+
+    bringToFront(win);
+    win.classList.remove('closing', 'minimizing');
+    win.style.display = 'flex';
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        win.classList.add('visible');
+      });
+    });
+
+    openSet.add(id);
+  }
+
+  function closeApp(id) {
+    const win = document.getElementById('win-' + id);
+    const dockItem = document.getElementById('di-' + id);
+    if (!win) return;
+
+    win.classList.add('closing');
+    win.classList.remove('visible');
+    setTimeout(() => {
+      win.style.display = 'none';
+      win.classList.remove('closing', 'expanded');
+    }, 230);
+
+    openSet.delete(id);
+    if (dockItem) dockItem.classList.remove('open');
+  }
+
+  function minimizeApp(id) {
+    const win = document.getElementById('win-' + id);
+    if (!win) return;
+    win.classList.add('minimizing');
+    win.classList.remove('visible');
+    setTimeout(() => {
+      win.style.display = 'none';
+      win.classList.remove('minimizing');
+    }, 280);
+  }
+
+  function toggleExpand(id) {
+    const win = document.getElementById('win-' + id);
+    if (!win) return;
+    win.classList.toggle('expanded');
+  }
+
+  // Click window to focus
+  document.querySelectorAll('.app-window').forEach(win => {
+    win.addEventListener('mousedown', () => bringToFront(win));
+  });
+
+  // Escape closes top-most open window
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && openSet.size > 0) {
+      const ids = Array.from(openSet);
+      closeApp(ids[ids.length - 1]);
+    }
+  });
+
+  // ===================== DRAGGABLE WINDOWS =====================
+  let dragWin = null, offsetX = 0, offsetY = 0;
+
+  document.querySelectorAll('.win-titlebar').forEach(bar => {
+    bar.addEventListener('mousedown', e => {
+      if (e.target.closest('.win-controls')) return;
+      dragWin = bar.closest('.app-window');
+      bringToFront(dragWin);
+      const rect = dragWin.getBoundingClientRect();
+      dragWin.style.transition = 'none';
+      dragWin.style.left = rect.left + 'px';
+      dragWin.style.top = rect.top + 'px';
+      dragWin.style.transform = 'none';
+      offsetX = e.clientX - rect.left;
+      offsetY = e.clientY - rect.top;
+    });
+  });
+
+  document.addEventListener('mousemove', e => {
+    if (!dragWin) return;
+    dragWin.style.left = (e.clientX - offsetX) + 'px';
+    dragWin.style.top = Math.max(32, e.clientY - offsetY) + 'px';
+  });
+
+  document.addEventListener('mouseup', () => {
+    if (dragWin) {
+      dragWin.style.transition = '';
+      dragWin = null;
+    }
+  });
+
+  // ===================== DOCK MAGNIFICATION =====================
+  const dock = document.getElementById('dock');
+  const dockItems = document.querySelectorAll('.dock-item');
+
+  dock.addEventListener('mousemove', e => {
+    dockItems.forEach(item => {
+      const rect = item.getBoundingClientRect();
+      const center = rect.left + rect.width / 2;
+      const dist = Math.abs(e.clientX - center);
+      const range = 110;
+      if (dist < range) {
+        const factor = Math.cos((dist / range) * (Math.PI / 2));
+        const scale = 1 + 0.42 * factor;
+        const lift = 13 * factor;
+        item.style.transform = `translateY(-${lift}px) scale(${scale})`;
+      } else {
+        item.style.transform = '';
+      }
+    });
+  });
+
+  dock.addEventListener('mouseleave', () => {
+    dockItems.forEach(item => { item.style.transform = ''; });
+  });
+
+  // ===================== INTERACTIVE FEATURES =====================
+  const themes = [
+    { crimson: 'rgba(168, 24, 38, 0.42)', amber: 'rgba(210, 120, 60, 0.16)' },
+    { crimson: 'rgba(45, 95, 210, 0.38)', amber: 'rgba(120, 60, 210, 0.22)' },
+    { crimson: 'rgba(20, 145, 115, 0.36)', amber: 'rgba(40, 110, 180, 0.20)' }
+  ];
+  let themeIdx = 0;
+
+  function cycleAccent() {
+    themeIdx = (themeIdx + 1) % themes.length;
+    document.documentElement.style.setProperty('--crimson-glow', themes[themeIdx].crimson);
+    document.documentElement.style.setProperty('--amber-glow', themes[themeIdx].amber);
+    showToast('✦ Theme accent updated');
+  }
+
+  function toggleTheme() {
+    const isLight = document.documentElement.dataset.theme !== 'light';
+    document.documentElement.dataset.theme = isLight ? 'light' : 'dark';
+    const button = document.getElementById('theme-toggle');
+    button.setAttribute('aria-checked', String(isLight));
+  }
+
+  function sendMail(e) {
+    e.preventDefault();
+    const subject = encodeURIComponent(document.getElementById('mail-subject').value);
+    const body = encodeURIComponent(document.getElementById('mail-body').value);
+    window.location.href = `mailto:info.shuvodipankon@gmail.com?subject=${subject}&body=${body}`;
+    showToast('✉ Opening your mail client...');
+  }
+
+  function copyText(text, msg) {
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(text).then(() => showToast('✓ ' + msg));
+    } else {
+      showToast(text);
+    }
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+</script>
+</body>
+</html>
